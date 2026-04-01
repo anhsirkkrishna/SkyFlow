@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Weather App</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body class="bg-default flex items-center justify-center p-4">
+    <div class="w-full max-w-xl mx-auto">
+      <!-- Header -->
+      <div class="text-center mb-8 fade-in-up">
+        <h1
+          class="text-4xl md:text-5xl font-bold text-white drop-shadow-lg mb-2"
+        >
+          ⛅ Weather App
+        </h1>
+        <p class="text-white/70 text-sm md:text-base">
+          Search any city for real-time weather updates
+        </p>
+      </div>
+
+      <!-- Search Box -->
+      <div class="flex gap-3 mb-8 fade-in-up" style="animation-delay: 0.15s">
+        <div class="flex-1 relative">
+          <span
+            class="absolute left-4 top-1/2 -translate-y-1/2 text-white/50 text-lg"
+            >🔍</span
+          >
+          <input
+            type="text"
+            id="cityInput"
+            placeholder="Enter city name..."
+            class="search-input w-full pl-12 pr-4 py-4 rounded-2xl glass text-white placeholder-white/50 outline-none text-lg"
+            autocomplete="off"
+          />
+        </div>
+        <button
+          id="searchBtn"
+          onclick="fetchWeather()"
+          class="search-btn px-6 py-4 rounded-2xl bg-white/25 hover:bg-white/35 text-white font-semibold text-lg border border-white/30 cursor-pointer"
+        >
+          Search
+        </button>
+      </div>
+
+      <!-- Loading Spinner -->
+      <div id="loader" class="hidden flex justify-center my-12">
+        <div class="spinner"></div>
+      </div>
+
+      <!-- Error Message -->
+      <div
+        id="errorBox"
+        class="hidden glass-dark rounded-2xl p-6 text-center mb-6 fade-in-up"
+      >
+        <p class="text-red-300 text-lg font-medium" id="errorMsg"></p>
+      </div>
+
+      <!-- Weather Result -->
+      <div id="weatherResult" class="hidden">
+        <!-- Main Weather Card -->
+        <div
+          class="glass rounded-3xl p-8 mb-5 fade-in-up text-white relative overflow-hidden"
+        >
+          <!-- Live dot -->
+          <div class="absolute top-5 right-5 flex items-center gap-2">
+            <div class="w-2.5 h-2.5 bg-green-400 rounded-full pulse-dot"></div>
+            <span class="text-xs text-white/60 uppercase tracking-wider"
+              >Live</span
+            >
+          </div>
+
+          <div
+            class="flex flex-col md:flex-row items-center justify-between gap-6"
+          >
+            <!-- Left: City & Temp -->
+            <div class="text-center md:text-left">
+              <h2
+                id="cityName"
+                class="text-2xl md:text-3xl font-bold mb-1"
+              ></h2>
+              <p id="country" class="text-white/60 text-sm mb-4"></p>
+              <div class="flex items-end gap-2 justify-center md:justify-start">
+                <span
+                  id="temperature"
+                  class="text-7xl md:text-8xl font-extralight leading-none"
+                ></span>
+                <span class="text-3xl font-light mb-3">°C</span>
+              </div>
+              <p
+                id="weatherDesc"
+                class="text-white/80 text-lg mt-3 capitalize"
+              ></p>
+            </div>
+            <!-- Right: Icon -->
+            <div class="weather-icon" id="weatherIcon"></div>
+          </div>
+        </div>
+
+        <!-- Detail Cards Grid -->
+        <div
+          class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-5 fade-in-up"
+          style="animation-delay: 0.2s"
+        >
+          <!-- Wind Speed -->
+          <div class="detail-card glass rounded-2xl p-5 text-center text-white">
+            <div class="text-3xl mb-2">💨</div>
+            <p class="text-white/60 text-xs uppercase tracking-wider mb-1">
+              Wind Speed
+            </p>
+            <p id="windSpeed" class="text-xl font-semibold"></p>
+          </div>
+
+          <!-- Wind Direction -->
+          <div class="detail-card glass rounded-2xl p-5 text-center text-white">
+            <div class="text-3xl mb-2">
+              <span id="windArrow" class="wind-arrow inline-block">➤</span>
+            </div>
+            <p class="text-white/60 text-xs uppercase tracking-wider mb-1">
+              Wind Dir
+            </p>
+            <p id="windDir" class="text-xl font-semibold"></p>
+          </div>
+
+          <!-- Weather Code -->
+          <div class="detail-card glass rounded-2xl p-5 text-center text-white">
+            <div class="text-3xl mb-2">🌡️</div>
+            <p class="text-white/60 text-xs uppercase tracking-wider mb-1">
+              Condition
+            </p>
+            <p
+              id="conditionLabel"
+              class="text-sm font-semibold leading-tight"
+            ></p>
+          </div>
+
+          <!-- Time -->
+          <div class="detail-card glass rounded-2xl p-5 text-center text-white">
+            <div class="text-3xl mb-2">🕐</div>
+            <p class="text-white/60 text-xs uppercase tracking-wider mb-1">
+              Local Time
+            </p>
+            <p id="localTime" class="text-xl font-semibold"></p>
+          </div>
+        </div>
+
+        <!-- Extra Info Row -->
+        <div
+          class="grid grid-cols-3 gap-4 fade-in-up"
+          style="animation-delay: 0.35s"
+        >
+          <!-- Latitude -->
+          <div class="detail-card glass rounded-2xl p-4 text-center text-white">
+            <p class="text-white/60 text-xs uppercase tracking-wider mb-1">
+              Latitude
+            </p>
+            <p id="lat" class="text-lg font-semibold"></p>
+          </div>
+
+          <!-- Longitude -->
+          <div class="detail-card glass rounded-2xl p-4 text-center text-white">
+            <p class="text-white/60 text-xs uppercase tracking-wider mb-1">
+              Longitude
+            </p>
+            <p id="lon" class="text-lg font-semibold"></p>
+          </div>
+
+          <!-- Elevation -->
+          <div class="detail-card glass rounded-2xl p-4 text-center text-white">
+            <p class="text-white/60 text-xs uppercase tracking-wider mb-1">
+              Elevation
+            </p>
+            <p id="elevation" class="text-lg font-semibold"></p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Footer -->
+      <p
+        class="text-center text-white/30 text-xs mt-10 fade-in-up"
+        style="animation-delay: 0.5s"
+      >
+      </p>
+    </div>
+
+    <script src="script.js"></script>
+  </body>
+</html>
