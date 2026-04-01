@@ -77,7 +77,7 @@ async function fetchWeather() {
   loader.classList.remove("hidden");
 
   try {
-    // 1️⃣ Geocode city name → lat/lon
+    // Geocode city name → lat/lon
     const geoRes = await fetch(
       `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(city)}&count=1`,
     );
@@ -92,14 +92,14 @@ async function fetchWeather() {
     const lat = place.latitude;
     const lon = place.longitude;
 
-    // 2️⃣ Fetch current weather
+    // Fetch current weather
     const wxRes = await fetch(
       `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current_weather=true`,
     );
     const wxData = await wxRes.json();
     const cw = wxData.current_weather;
 
-    // 3️⃣ Map weather code
+    // Map weather code
     const info = weatherCodes[cw.weathercode] || {
       desc: "Unknown",
       icon: "🌍",
@@ -109,10 +109,10 @@ async function fetchWeather() {
     // Check if nighttime (is_day === 0)
     const bgClass = cw.is_day === 0 ? "bg-night" : info.bg;
 
-    // 4️⃣ Update background
+    // Update background
     document.body.className = `${bgClass} flex items-center justify-center p-4`;
 
-    // 5️⃣ Populate data
+    // Populate data
     document.getElementById("cityName").textContent = place.name;
     document.getElementById("country").textContent = [
       place.admin1,
