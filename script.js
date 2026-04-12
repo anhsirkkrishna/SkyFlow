@@ -1,4 +1,3 @@
-
 const weatherCodes = {
   0: { desc: "Clear Sky", icon: "☀️", bg: "bg-sunny", cat: "clear" },
   1: { desc: "Mainly Clear", icon: "🌤️", bg: "bg-sunny", cat: "clear" },
@@ -55,16 +54,14 @@ const weatherCodes = {
   },
 };
 
-
-let currentUnit = "celsius"; 
-let currentTempC = null; 
-let currentData = null; 
+let currentUnit = "celsius";
+let currentTempC = null;
+let currentData = null;
 let savedCities = JSON.parse(localStorage.getItem("wscope_saved") || "[]");
 let recentSearches = JSON.parse(localStorage.getItem("wscope_recent") || "[]");
 let autocompleteTimer = null;
 let selectedAutoIdx = -1;
 let autoResults = [];
-
 
 const cityInput = document.getElementById("cityInput");
 const loader = document.getElementById("loader");
@@ -75,7 +72,6 @@ const autocompleteDD = document.getElementById("autocompleteDropdown");
 const clearBtn = document.getElementById("clearBtn");
 const filterBar = document.getElementById("filterBar");
 const historyPanel = document.getElementById("historyPanel");
-
 
 window.addEventListener("DOMContentLoaded", () => {
   cityInput.focus();
@@ -89,7 +85,6 @@ window.addEventListener("DOMContentLoaded", () => {
   }
 });
 
-
 function updateClock() {
   const el = document.getElementById("headerTime");
   if (el)
@@ -98,7 +93,6 @@ function updateClock() {
       minute: "2-digit",
     });
 }
-
 
 cityInput.addEventListener("input", () => {
   const val = cityInput.value.trim();
@@ -112,7 +106,6 @@ clearBtn.addEventListener("click", () => {
   closeAutocomplete();
   cityInput.focus();
 });
-
 
 cityInput.addEventListener("keydown", (e) => {
   if (e.key === "Enter") {
@@ -136,7 +129,6 @@ cityInput.addEventListener("keydown", (e) => {
   }
 });
 
-
 async function handleAutocomplete(query) {
   clearTimeout(autocompleteTimer);
   if (query.length < 2) {
@@ -146,7 +138,7 @@ async function handleAutocomplete(query) {
   autocompleteTimer = setTimeout(async () => {
     try {
       const res = await fetch(
-        `https:
+        `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(query)}&count=5&language=en&format=json`,
       );
       const data = await res.json();
       autoResults = data.results || [];
@@ -206,7 +198,6 @@ document.addEventListener("click", (e) => {
   if (!e.target.closest(".search-section")) closeAutocomplete();
 });
 
-
 function addRecentSearch(cityName) {
   recentSearches = [
     cityName,
@@ -238,7 +229,6 @@ function clearRecentSearches() {
   renderRecentSearches();
 }
 
-
 function setUnit(unit) {
   currentUnit = unit;
   document.querySelectorAll(".toggle-btn").forEach((b) => {
@@ -254,7 +244,6 @@ function setUnit(unit) {
       unit === "fahrenheit" ? "°F" : "°C";
   }
 }
-
 
 async function fetchWeather(preloadedPlace = null) {
   const city = cityInput.value.trim();
@@ -273,7 +262,7 @@ async function fetchWeather(preloadedPlace = null) {
 
     if (!place) {
       const geoRes = await fetch(
-        `https:
+        `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(city)}&count=5&language=en&format=json`,
       );
       const geoData = await geoRes.json();
       if (!geoData.results?.length) {
@@ -287,7 +276,7 @@ async function fetchWeather(preloadedPlace = null) {
     const lon = place.longitude;
 
     const wxRes = await fetch(
-      `https:
+      `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current_weather=true&timezone=auto`,
     );
     const wxData = await wxRes.json();
     const cw = wxData.current_weather;
@@ -340,7 +329,6 @@ async function fetchWeather(preloadedPlace = null) {
     document.getElementById("elevation").textContent =
       (wxData.elevation || "N/A") + " m";
 
-    
     currentData = {
       id: Date.now(),
       name: place.name,
@@ -358,16 +346,12 @@ async function fetchWeather(preloadedPlace = null) {
       savedAt: new Date().toISOString(),
     };
 
-    
     updateBookmarkBtn();
 
-    
     addRecentSearch(place.name);
 
-    
     filterBar.classList.remove("hidden");
 
-    
     loader.classList.add("hidden");
     weatherResult.classList.remove("hidden");
     weatherResult.querySelectorAll(".fade-in-up").forEach((el) => {
@@ -382,7 +366,6 @@ async function fetchWeather(preloadedPlace = null) {
     );
   }
 }
-
 
 function bookmarkCurrent() {
   if (!currentData) return;
@@ -407,7 +390,6 @@ function updateBookmarkBtn() {
     : "Save City";
 }
 
-
 function shareWeather() {
   if (!currentData) return;
   const unit = currentUnit === "fahrenheit" ? "°F" : "°C";
@@ -425,7 +407,6 @@ function shareWeather() {
   }
 }
 
-
 function renderHistory() {
   const sortVal = document.getElementById("sortSelect")?.value || "recent";
   const filterVal = document.getElementById("conditionFilter")?.value || "all";
@@ -434,12 +415,10 @@ function renderHistory() {
 
   let list = [...savedCities];
 
-  
   if (filterVal !== "all") {
     list = list.filter((c) => c.cat === filterVal);
   }
 
-  
   if (searchVal) {
     list = list.filter(
       (c) =>
@@ -448,13 +427,12 @@ function renderHistory() {
     );
   }
 
-  
   list.sort((a, b) => {
     if (sortVal === "temp-asc") return a.tempC - b.tempC;
     if (sortVal === "temp-desc") return b.tempC - a.tempC;
     if (sortVal === "name") return a.name.localeCompare(b.name);
     if (sortVal === "wind") return b.windspeed - a.windspeed;
-    return new Date(b.savedAt) - new Date(a.savedAt); 
+    return new Date(b.savedAt) - new Date(a.savedAt);
   });
 
   const histList = document.getElementById("historyList");
@@ -500,7 +478,6 @@ function removeSaved(e, encodedName) {
   historyPanel.classList.toggle("hidden", !savedCities.length);
   renderHistory();
 }
-
 
 function getWindDirection(deg) {
   const dirs = [
