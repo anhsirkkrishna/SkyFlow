@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>WeatherScope</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=DM+Mono:wght@300;400;500&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body class="bg-default">
+    <div class="app-wrapper">
+
+      
+      <header class="app-header fade-in-up">
+        <div class="header-logo">
+          <span class="logo-icon">⛅</span>
+          <div>
+            <h1 class="app-title">WeatherScope</h1>
+            <p class="app-subtitle">Real-time weather intelligence</p>
+          </div>
+        </div>
+        <div class="header-meta">
+          <span id="headerTime" class="header-clock"></span>
+        </div>
+      </header>
+
+      
+      <section class="search-section fade-in-up" style="animation-delay:0.1s">
+        <div class="search-container">
+          <div class="search-wrap">
+            <span class="search-icon">🔍</span>
+            <input
+              type="text"
+              id="cityInput"
+              placeholder="Search city, country..."
+              class="search-input"
+              autocomplete="off"
+              spellcheck="false"
+            />
+            <button id="clearBtn" class="clear-btn hidden" title="Clear">✕</button>
+          </div>
+          <button id="searchBtn" onclick="fetchWeather()" class="search-btn">
+            <span>Search</span>
+            <span class="btn-arrow">→</span>
+          </button>
+        </div>
+
+        
+        <div id="autocompleteDropdown" class="autocomplete-dropdown hidden"></div>
+
+        
+        <div id="recentSearches" class="recent-searches hidden">
+          <span class="recent-label">Recent:</span>
+          <div id="recentList" class="recent-list"></div>
+          <button id="clearHistory" class="clear-history-btn" onclick="clearRecentSearches()">Clear</button>
+        </div>
+      </section>
+
+      
+      <section id="filterBar" class="filter-bar hidden fade-in-up" style="animation-delay:0.15s">
+        <div class="filter-group">
+          <span class="filter-label">Unit:</span>
+          <div class="toggle-group">
+            <button class="toggle-btn active" data-unit="celsius" onclick="setUnit('celsius')">°C</button>
+            <button class="toggle-btn" data-unit="fahrenheit" onclick="setUnit('fahrenheit')">°F</button>
+          </div>
+        </div>
+        <div class="filter-group">
+          <span class="filter-label">Sort:</span>
+          <select id="sortSelect" class="sort-select" onchange="renderHistory()">
+            <option value="recent">Most Recent</option>
+            <option value="temp-asc">Temp ↑</option>
+            <option value="temp-desc">Temp ↓</option>
+            <option value="name">City Name</option>
+            <option value="wind">Wind Speed</option>
+          </select>
+        </div>
+        <div class="filter-group">
+          <span class="filter-label">Filter:</span>
+          <select id="conditionFilter" class="sort-select" onchange="renderHistory()">
+            <option value="all">All Conditions</option>
+            <option value="clear">☀️ Clear</option>
+            <option value="cloudy">☁️ Cloudy</option>
+            <option value="rainy">🌧️ Rainy</option>
+            <option value="snowy">❄️ Snowy</option>
+            <option value="stormy">⛈️ Stormy</option>
+            <option value="foggy">🌫️ Foggy</option>
+          </select>
+        </div>
+        <button class="refresh-btn" onclick="fetchWeather()" title="Refresh">↺ Refresh</button>
+      </section>
+
+      
+      <div id="loader" class="loader-wrap hidden">
+        <div class="spinner-ring"></div>
+        <p class="loader-text">Fetching weather data...</p>
+      </div>
+
+      
+      <div id="errorBox" class="error-box hidden fade-in-up">
+        <span class="error-icon">⚠️</span>
+        <p id="errorMsg" class="error-msg"></p>
+        <button onclick="document.getElementById('errorBox').classList.add('hidden')" class="error-dismiss">Dismiss</button>
+      </div>
+
+      
+      <div id="weatherResult" class="weather-result hidden">
+
+        
+        <div class="main-card glass fade-in-up">
+          <div class="live-badge">
+            <span class="pulse-dot"></span>
+            <span>Live</span>
+          </div>
+          <div class="main-card-inner">
+            <div class="city-info">
+              <h2 id="cityName" class="city-name"></h2>
+              <p id="country" class="city-country"></p>
+              <div class="temp-row">
+                <span id="temperature" class="temp-value"></span>
+                <span id="tempUnit" class="temp-unit">°C</span>
+              </div>
+              <p id="feelsLike" class="feels-like"></p>
+              <p id="weatherDesc" class="weather-desc"></p>
+            </div>
+            <div class="main-card-right">
+              <div id="weatherIcon" class="weather-icon-big"></div>
+              <div id="dayNightBadge" class="day-night-badge"></div>
+            </div>
+          </div>
+        </div>
+
+        
+        <div class="detail-grid">
+          <div class="detail-card glass fade-in-up" style="animation-delay:0.1s">
+            <div class="detail-icon">💨</div>
+            <p class="detail-label">Wind Speed</p>
+            <p id="windSpeed" class="detail-value"></p>
+          </div>
+          <div class="detail-card glass fade-in-up" style="animation-delay:0.15s">
+            <div class="detail-icon"><span id="windArrow" class="wind-arrow">➤</span></div>
+            <p class="detail-label">Wind Dir</p>
+            <p id="windDir" class="detail-value"></p>
+          </div>
+          <div class="detail-card glass fade-in-up" style="animation-delay:0.2s">
+            <div class="detail-icon">🌡️</div>
+            <p class="detail-label">Condition</p>
+            <p id="conditionLabel" class="detail-value small"></p>
+          </div>
+          <div class="detail-card glass fade-in-up" style="animation-delay:0.25s">
+            <div class="detail-icon">🕐</div>
+            <p class="detail-label">Local Time</p>
+            <p id="localTime" class="detail-value"></p>
+          </div>
+        </div>
+
+        
+        <div class="extra-grid">
+          <div class="extra-card glass">
+            <p class="detail-label">Latitude</p>
+            <p id="lat" class="detail-value mono"></p>
+          </div>
+          <div class="extra-card glass">
+            <p class="detail-label">Longitude</p>
+            <p id="lon" class="detail-value mono"></p>
+          </div>
+          <div class="extra-card glass">
+            <p class="detail-label">Elevation</p>
+            <p id="elevation" class="detail-value mono"></p>
+          </div>
+        </div>
+
+        
+        <div class="action-row">
+          <button id="bookmarkBtn" onclick="bookmarkCurrent()" class="action-btn">
+            <span id="bookmarkIcon">🔖</span> <span id="bookmarkLabel">Save City</span>
+          </button>
+          <button onclick="shareWeather()" class="action-btn">📤 Share</button>
+        </div>
+      </div>
+
+      
+      <div id="historyPanel" class="history-panel hidden fade-in-up">
+        <div class="history-header">
+          <h3 class="history-title">📍 Saved Cities</h3>
+          <input type="text" id="historySearch" placeholder="Filter cities..." class="history-search" oninput="renderHistory()" />
+        </div>
+        <div id="historyList" class="history-list"></div>
+      </div>
+
+    </div>
+
+    <script src="script.js"></script>
+  </body>
+</html>
